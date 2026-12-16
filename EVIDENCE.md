@@ -25,7 +25,11 @@ submit the final CI run as a separate PDF or screenshot.
 
 - Feature branch and PR: [name, URL and saved PR file in evidence/]
 Branch name : calculator-corsework
+URL : https://github.com/efox2008/calculator/commit/eb4ce0e445cf39a25df7270d76d750486fd0b185
+PR save as pullrequest.png
 - Self-review: [what you checked in the diff and the outcome]
+Read the full diff and checked that the error handling matched the brief before merging
+Also checked the correct files where commited.
 
 ## 2. Test failure, diagnosis and fix
 
