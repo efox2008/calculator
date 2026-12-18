@@ -1,0 +1,8 @@
+.git
+.venv/
+__pychace__/
+.pytest_cache/
+results.csv
+mixed-results.csv
+evidence/
+container-out/
