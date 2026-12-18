@@ -23,6 +23,6 @@ jobs:
       - name: Run the tests
         run: ./scripts/check.sh
       - name: Build the container image
-        run: docker build -t calculator-batch:ci
+        run: docker build -t calculator-batch:ci .
       - name: Run the container smoke check
         run: ./scripts/smoke.sh
