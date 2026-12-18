@@ -1,0 +1,67 @@
+name: Deployment packages
+on:
+  push:
+    tags: ['v.*']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-22.04, target: Linux-x86_64}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pyinstaller
+      - run: python -m PyInstaller --onedir --name eam launcher.py
+      - shell: bash
+        run: |
+          cp exam.uraz dist/eam/
+          cp calculator.py dist/eam/
+          cp monitor.py app_logger.py dist/eam/
+          echo "$GITHUB_REF_NAME" > dist/eam/VERSION
+          cd dist
+          python -m zipfile -c ../eam-${{ matrix.target }}.zip eam
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: eam-${{ matrix.target }}.zip
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: packages
+      - name: Generate SHA-256 checksums
+        working-directory: packages
+        run: |
+          sha256sum *.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Wait for the separate release workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for attempt in {1..60}; do
+            if [ "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2>/dev/null)" = false ]; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Release not found. Check release.yml."
+          exit 1
+      - name: Upload deployment packages and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" packages/*.zip packages/SHA256SUMS.txt
